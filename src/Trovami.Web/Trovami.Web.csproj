@@ -5,19 +5,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="Markdig" Version="1.8.0" />
     <!-- QR codes for the label print sheet and the phone pairing code, drawn as SVG. -->
-    <PackageReference Include="QRCoder" Version="1.8.1" />
-    <!-- Pinned: the version that reaches this project transitively (10.0.0) has known vulnerabilities. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+    <PackageReference Include="QRCoder" Version="1.10.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
@@ -29,6 +27,10 @@
     <InformationalVersion>dev</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <UserSecretsId>5fa9a6d2-fda3-4397-a4f9-c1f04067655e</UserSecretsId>
+    <!-- Blazor advice that came with the .NET 11 SDK and doesn't point at bugs here: an extra
+         StateHasChanged is harmless, a JS call mostly fails because the browser has gone, and the
+         activity handler asks for the user each time. -->
+    <NoWarn>$(NoWarn);BL0012;BL0013;BL0016</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

@@ -44,13 +44,15 @@ public sealed class AiNamingService(
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var h = await Access.RequireOwnerAsync(db, userId, householdId, ct);
-        return new AiSettingsView(h.AiProvider, h.AiModel ?? AiModels.DefaultFor(h.AiProvider), _protector.Read(h.AiKeyProtected).Status);
+        return new AiSettingsView(h.AiProvider, AiModels.Current(h.AiProvider, h.AiModel), _protector.Read(h.AiKeyProtected).Status);
     }
 
     // newKey: null keeps the saved key, empty removes it. Turning naming on (or fixing the key)
     // retries the items that couldn't be named so far.
     public async Task SaveSettingsAsync(string userId, Guid householdId, AiProvider provider, string? model, string? newKey, CancellationToken ct = default)
     {
+        // A settings page opened before an update can still send a replaced model.
+        model = AiModels.Current(provider, model);
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var h = await Access.RequireOwnerAsync(db, userId, householdId, ct);
         if (provider != h.AiProvider && newKey is null && provider != AiProvider.None)
@@ -165,7 +167,7 @@ public sealed class AiNamingService(
         var key = _protector.Read(household.AiKeyProtected);
         var provider = household.AiProvider;
         var apiKey = key.Status == SecretStatus.Set ? key.Value : null;
-        var model = household.AiModel ?? AiModels.DefaultFor(provider);
+        var model = AiModels.Current(provider, household.AiModel);
         if ((provider == AiProvider.None || apiKey is null) && DevFallback is { } dev)
             (provider, apiKey, model) = (dev.Provider, dev.Key, AiModels.DefaultFor(dev.Provider));
         return provider == AiProvider.None || apiKey is null ? null : NamerFactory(provider, apiKey, model);
