@@ -12,7 +12,10 @@ val versionParts = Regex("""^(\d+)\.(\d+)\.(\d+)$""").find(trovamiVersion)?.grou
 
 android {
     namespace = "io.github.geeforceone.trovami"
-    compileSdk = 37
+    // Compose asks for at least 37.1. Only what the code compiles against; see targetSdk below.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "io.github.geeforceone.trovami"

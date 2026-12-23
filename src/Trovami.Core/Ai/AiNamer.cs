@@ -24,16 +24,29 @@ public static class AiModels
     public static readonly IReadOnlyList<AiModelInfo> Claude =
     [
         new("claude-haiku-5-5", "Claude Haiku 5.5", "Fastest and cheapest; names everyday things well. Recommended."),
-        new("claude-sonnet-5-5", "Claude Sonnet 5.5", "Better with unusual or technical things, at about 20 times the price."),
-        new("claude-opus-5-5", "Claude Opus 5.5", "Most capable, at about 40 times the price."),
+        new("claude-sonnet-5-6", "Claude Sonnet 5.6", "Better with unusual or technical things, at about 20 times the price."),
+        new("claude-opus-5-6", "Claude Opus 5.6", "Most capable, at about 40 times the price."),
     ];
 
     public static readonly IReadOnlyList<AiModelInfo> OpenAi =
     [
         new("gpt-6-luna", "GPT-6 Luna", "Fastest and cheapest; names everyday things well. Recommended."),
         new("gpt-6.1-terra", "GPT-6.1 Terra", "Better at visual detail, at about 10 times the price."),
-        new("gpt-6.1-sol", "GPT-6.1 Sol", "Better with unusual or technical things, at about 20 times the price."),
+        new("gpt-6.2-sol", "GPT-6.2 Sol", "Better with unusual or technical things, at about 20 times the price."),
     ];
+
+    // Models no longer offered, each with its successor. Households that picked one move on without
+    // anyone touching their settings; when a model above is replaced, its old ID goes here.
+    private static readonly Dictionary<string, string> Replaced = new()
+    {
+        ["claude-sonnet-5-5"] = "claude-sonnet-5-6",
+        ["claude-opus-5-5"] = "claude-opus-5-6",
+        ["gpt-6.1-sol"] = "gpt-6.2-sol",
+    };
+
+    // The model to use for a household's saved choice; the provider's default when it has none.
+    public static string Current(AiProvider provider, string? saved) =>
+        saved is null ? DefaultFor(provider) : Replaced.GetValueOrDefault(saved, saved);
 
     public static IReadOnlyList<AiModelInfo> For(AiProvider provider) => provider == AiProvider.OpenAi ? OpenAi : Claude;
 

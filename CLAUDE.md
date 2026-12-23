@@ -60,7 +60,7 @@ Nothing secret is ever committed: databases, Data Protection keys, backups, phot
 
 ## Architecture
 
-Latest .NET (currently .NET 10, `net10.0`), Blazor Server, `.slnx` solution, plus a native Android app in `android/`.
+Latest .NET (currently .NET 11, `net11.0`), Blazor Server, `.slnx` solution, plus a native Android app in `android/`.
 
 - **`src/Trovami.Core`** (class library, no dependency on the web UI): domain models, EF Core persistence, households and membership, the location tree, items, tags, sync logic, AI naming, photo processing, backup/restore, email sending. Every query is scoped by a household the user belongs to. Long-running methods take an `IProgress<string>?` and a `CancellationToken`; no console or UI I/O in Core.
 - **`src/Trovami.Web`** (Blazor Server, interactive server render mode, prerendering off): UI, Identity, hosting, the hosted service that drives the scheduler, and the phone API.
@@ -91,7 +91,7 @@ Latest .NET (currently .NET 10, `net10.0`), Blazor Server, `.slnx` solution, plu
 - **Migrations are never regenerated or edited once they exist**, not even before the first release: the user's local `./data` database records them by ID. A schema change is always a new migration.
 - **Gotcha:** numbers written into SVG attributes must use the invariant culture.
 - **Gotcha:** a component callback passed as a plain `Func<...>` (not EventCallback) doesn't re-render the parent; call StateHasChanged after it changes state.
-- **Gotcha:** don't name a component parameter `Assets`; it collides with `ComponentBase.Assets` in .NET 10.
+- **Gotcha:** don't name a component parameter `Assets`; it collides with `ComponentBase.Assets` (.NET 10 and later).
 - **Gotcha:** the release APK is minified by R8, so a debug build proves little about it: anything created by reflection can break in release only (ML Kit's registrars crashed the QR scanner). Test Android changes on a release build before a release.
 - **Gotcha:** the app's `targetSdk` stays at 36 on purpose. At 37, Android 17 blocks the local network unless `ACCESS_LOCAL_NETWORK` is granted at runtime, which breaks pairing and sync with a server at home (the connection just times out). Don't raise it in a dependency update.
 - **Gotcha:** Blazor renders a bool attribute value `true` as an empty attribute and drops it for `false`; write `aria-pressed="@(x ? "true" : "false")"` (same for aria-expanded and aria-checked).

@@ -449,6 +449,39 @@ public class ServiceTests
         Assert.Equal("Passport", (await t.Items.GetAsync(anna, id)).Name);
     }
 
+    // A household that picked a model that has been replaced since: its successor is used and shown,
+    // and saving the settings keeps it instead of falling back to the default.
+    [Theory]
+    [InlineData(AiProvider.Claude, "claude-sonnet-5-5", "claude-sonnet-5-6")]
+    [InlineData(AiProvider.Claude, "claude-opus-5-5", "claude-opus-5-6")]
+    [InlineData(AiProvider.OpenAi, "gpt-6.1-sol", "gpt-6.2-sol")]
+    [InlineData(AiProvider.OpenAi, "gpt-6.1-terra", "gpt-6.1-terra")]
+    [InlineData(AiProvider.Claude, null, AiModels.DefaultClaude)]
+    public async Task AReplacedModelMovesToItsSuccessor(AiProvider provider, string? saved, string expected)
+    {
+        using var t = new TestDb();
+        var anna = await t.AddUserAsync("anna");
+        var home = await t.Households.CreateAsync(anna, "Home");
+        string? used = null;
+        t.Naming.NamerFactory = (_, _, model) => { used = model; return new FixedNamer("Passport", "document"); };
+        await t.Naming.SaveSettingsAsync(anna, home, provider, null, "sk-test");
+        await using (var db = t.Db.CreateDbContext())
+            await db.Households.ExecuteUpdateAsync(s => s.SetProperty(h => h.AiModel, saved));
+
+        var id = Guid.NewGuid();
+        await t.Items.CreateAsync(anna, home, new ItemCreate(id, null, null, null, PhotoExpected: true));
+        await t.Items.SetPhotoAsync(anna, id, new MemoryStream(PhotoTests.Jpeg(40, 30)));
+        await t.Naming.NameAsync(id, default);
+        Assert.Equal(expected, used);
+
+        Assert.Equal(expected, (await t.Naming.GetSettingsAsync(anna, home)).Model);
+        Assert.Contains(AiModels.For(provider), m => m.Id == expected);
+
+        await t.Naming.SaveSettingsAsync(anna, home, provider, saved, null);
+        await using (var db = t.Db.CreateDbContext())
+            Assert.Equal(expected, (await db.Households.SingleAsync()).AiModel);
+    }
+
     [Fact]
     public async Task TheAiIsToldTheKeywordsTheHouseholdAlreadyUses()
     {
