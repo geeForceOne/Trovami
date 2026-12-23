@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.9.0 - 2026-12-23
+
+### Improved
+
+- Newer AI models to pick from: Claude Sonnet 5.6, Claude Opus 5.6 and GPT-6.2 Sol, at the same prices. Households using the versions before them switch automatically.
+- Minor fixes and updates.
+
+### Fixed
+
+- Security fixes in the web server Trovami runs on. Updating is recommended.
+
 ## 1.8.0 - 2026-11-13
 
 ### New
